@@ -1,24 +1,32 @@
-# Scaling-Laws-For-Transformers
-```markdown
 # SVG-Transformer: Scaling Laws & μP for Vector Graphics
 
-This repository explores scaling laws for decoder-only Transformer language models trained on SVG (Scalable Vector Graphics) code. The project implements **Maximal Update Parameterization (μP)** to enable zero-shot hyperparameter transfer across model scales ranging from 1.3M to 88M parameters.
+This repository investigates the scaling behaviors of decoder-only Transformer models trained on SVG (Scalable Vector Graphics) code. By implementing **Maximal Update Parameterization (μP)**, we demonstrate stable zero-shot hyperparameter transfer across model scales from 1.3M to 88M parameters.
 
-## 🚀 Overview
-The goal of this project is to investigate the relationship between model size ($N$) and validation loss ($L$) in a structured, non-linguistic domain. Unlike natural language, SVG has strict syntactic rules and a hierarchical structure that allows for both quantitative (XML validation) and qualitative (rendering) evaluation.
+## 🚀 Getting Started
 
-### Key Features
-- **Dataset:** ~100M tokens of cleaned SVG icons, emojis, and fonts.
-- **Architecture:** Decoder-only Transformer (nanoGPT-based).
-- **Optimization:** μP integration for stable scaling.
-- **Scaling Law:** Analysis of the power-law fit $L(N) = aN^{-\alpha} + c$.
+### 1. Installation
+Clone the repository and install the necessary dependencies:
+```bash
+git clone https://github.com/liyan-cheung/svg-transformer.git
+cd svg-transformer
+pip install torch mup wandb datasets tokenizers cairosvg lxml
+```
 
----
+### 2. Preprocessing
+Run the preprocessing script to clean and normalize the SVG XML, train the BPE tokenizer (default vocabulary size: 4096), and filter sequences to a maximum context length of 1024 tokens:
+```bash
+python prepare.py
+```
 
-## 📁 Repository Structure
-```text
-├── model.py            # μP-enabled Transformer architecture (MuReadout)
-├── train.py            # Training script with μP hyperparameter transfer
-├── tokenizer.json      # BPE Tokenizer (Vocab size: 4096)
-├── out-svg/            # Directory containing generated SVG samples
-├── README.md           # This file
+### 3. Training
+Train models using μP to ensure stability at larger widths. Hyperparameters are inherited from the Tiny base model:
+```bash
+python train.py
+```
+
+### 4. Generation
+Load the model checkpoint and `tokenizer.json`, then run the generation script to produce samples in the `out-svg/` directory. Use the validation script to check XML syntax and rendering capability:
+```bash
+python generate.py
+python validate.py
+```
